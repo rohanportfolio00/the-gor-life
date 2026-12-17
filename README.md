@@ -1,4 +1,4 @@
-# The Gor Life Website
+# The Gor Life - Live Website 
 
 [Open the live demo](https://rohanportfolio00.github.io/the-gor-life/)
 
