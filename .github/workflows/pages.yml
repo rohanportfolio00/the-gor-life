@@ -1,0 +1,46 @@
+name: Publish The Gor Life Website
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pages.yml', 'website-*.zip']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: the-gor-life-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Assemble public demo
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public
+          for n in 1 2 3; do
+            unzip -tq "website-$n.zip"
+            unzip -oq "website-$n.zip" -d public
+          done
+          test -s public/index.html
+          test "$(find public/p -name index.html | wc -l)" -eq 33
+          grep -q 'data-gor-contact-demo' public/contact/index.html
+          test -s public/assets/demo-cart/drawer.js
+          touch public/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+          retention-days: 1
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - run: sleep 25
+      - uses: actions/deploy-pages@v4
